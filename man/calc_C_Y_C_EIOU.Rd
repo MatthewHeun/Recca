@@ -70,7 +70,7 @@ Default is \code{RCLabels::arrow_notation}.}
 details matrices.
 Default is \code{RCLabels::from_notation}.}
 
-\item{eta_i_rowtype}{The rowtype for the \code{eta_i} vector to be used internally.
+\item{eta_i_rowtype}{The row type for the \code{eta_i} vector to be used internally.
 Typically, the \code{eta_i} vector has a row type of "Product".
 However, \code{U_eiou_fu_details} typically has
 column type of "Industry -> Product",
@@ -149,7 +149,9 @@ Yfudetails <- matrix(c(20, 34.5, 0,
                      dimnames = list(c("Ef1 -> S1", "Ef1 -> S2",
                                        "Ef2 -> S1", "Ef2 -> S2"),
                                      c("Eu1 [from M1]", "Eu2 [from M2]",
-                                       "Eu3 [from M3]")))
+                                       "Eu3 [from M3]"))) |>
+  matsbyname::setrowtype("Product -> Industry") |>
+  matsbyname::setcoltype("Product [from Industry]")
 etai_vec <- matrix(c(0.2,
                      0.3,
                      0.5),
@@ -157,7 +159,7 @@ etai_vec <- matrix(c(0.2,
                                       "M2 -> Eu2",
                                       "M3 -> Eu3"),
                                     "col")) |>
-  matsbyname::setcoltype("Industry -> Product")
+  matsbyname::setcoltype("Industry")
 # For simplicity, assume that Y_EIOU_f is the same as Yf.
 U_EIOU_f <- Yf
 U_EIOU_fu_details <- Yfudetails

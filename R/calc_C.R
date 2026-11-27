@@ -78,7 +78,7 @@
 #' @param details_col_notation The notation for the column names of the
 #'                             details matrices.
 #'                             Default is `RCLabels::from_notation`.
-#' @param eta_i_rowtype The rowtype for the `eta_i` vector to be used internally.
+#' @param eta_i_rowtype The row type for the `eta_i` vector to be used internally.
 #'                      Typically, the `eta_i` vector has a row type of "Product".
 #'                      However, `U_eiou_fu_details` typically has
 #'                      column type of "Industry -> Product",

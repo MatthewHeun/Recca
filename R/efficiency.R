@@ -228,7 +228,7 @@ calc_eta_pfd <- function(.aggregate_df = NULL,
 #' **C_Y** and **C_EIOU** columns.
 #' See examples.
 #'
-#' This function uses [matsbyname::vec_from_store_byname()]
+#' This function uses [matsbyname::mat_from_store_byname()]
 #' to construct the `eta_i` and `phi` vectors before multiplying, thereby
 #' eliminating unnecessary growth of the output matrices.
 #'
@@ -365,12 +365,20 @@ calc_eta_fu_Y_eiou <- function(.c_mats_eta_phi_vecs = NULL,
       # Build phi_hat_inv for the denominator with only rows that match prefixes of rows of the
       # CYetaihat matrix.
       # And change the coltype to enable multiplication.
-      phi_hat_inv_Y_denom <- matsbyname::vec_from_store_byname(a = CYetaihat, v = phi_vec, notation = RCLabels::arrow_notation, a_piece = "pref") |>
+      # phi_hat_inv_Y_denom <- matsbyname::vec_from_store_byname(a = CYetaihat, v = phi_vec, notation = RCLabels::arrow_notation, a_piece = "pref") |>
+      phi_hat_inv_Y_denom <- matsbyname::mat_from_store_byname(a = CYetaihat,
+                                                               v = phi_vec,
+                                                               notation = RCLabels::arrow_notation,
+                                                               a_piece = "pref") |>
         matsbyname::hatinv_byname(keep = "rownames") |>
         matsbyname::setcoltype(matsbyname::rowtype(CYetaihat))
       # Build phi vectors for the numerator by creating the vector from the suffixes of the columns of the
       # CYetaihat matrix.
-      phi_Y_num <- matsbyname::vec_from_store_byname(a = CYetaihat, v = phi_vec, margin = 2, notation = RCLabels::arrow_notation, a_piece = "suff") |>
+      # phi_Y_num <- matsbyname::vec_from_store_byname(a = CYetaihat, v = phi_vec, margin = 2, notation = RCLabels::arrow_notation, a_piece = "suff") |>
+      phi_Y_num <- matsbyname::mat_from_store_byname(a = CYetaihat,
+                                                     v = phi_vec, margin = 2,
+                                                     notation = RCLabels::arrow_notation,
+                                                     a_piece = "suff") |>
         matsbyname::setrowtype(matsbyname::coltype(CYetaihat))
       # Now do the exergy calculations
       eta_fu_Y_X_vec <- matsbyname::matrixproduct_byname(phi_hat_inv_Y_denom, CYetaihat) |>
@@ -405,12 +413,20 @@ calc_eta_fu_Y_eiou <- function(.c_mats_eta_phi_vecs = NULL,
       # Build phi_hat_inv for the denominator with only rows that match prefixes of rows of the
       # CEIOUetaihat matrix.
       # And change the coltype to enable multiplication.
-      phi_hat_inv_EIOU_denom <- matsbyname::vec_from_store_byname(a = CEIOUetaihat, v = phi_vec, notation = RCLabels::arrow_notation, a_piece = "pref") |>
+      # phi_hat_inv_EIOU_denom <- matsbyname::vec_from_store_byname(a = CEIOUetaihat,
+      #                                                             v = phi_vec,
+      #                                                             notation = RCLabels::arrow_notation,
+      #                                                             a_piece = "pref") |>
+      phi_hat_inv_EIOU_denom <- matsbyname::mat_from_store_byname(a = CEIOUetaihat,
+                                                                  v = phi_vec,
+                                                                  notation = RCLabels::arrow_notation,
+                                                                  a_piece = "pref") |>
         matsbyname::hatinv_byname(keep = "rownames") |>
         matsbyname::setcoltype(matsbyname::rowtype(CEIOUetaihat))
       # Build phi vectors for the numerator by creating the vector from the suffixes of the columns of the
       # CEIOUetaihat matrix.
-      phi_EIOU_num <- matsbyname::vec_from_store_byname(a = CEIOUetaihat, v = phi_vec, margin = 2, notation = RCLabels::arrow_notation, a_piece = "suff") |>
+      # phi_EIOU_num <- matsbyname::vec_from_store_byname(a = CEIOUetaihat, v = phi_vec, margin = 2, notation = RCLabels::arrow_notation, a_piece = "suff") |>
+      phi_EIOU_num <- matsbyname::mat_from_store_byname(a = CEIOUetaihat, v = phi_vec, margin = 2, notation = RCLabels::arrow_notation, a_piece = "suff") |>
         matsbyname::setrowtype(matsbyname::coltype(CEIOUetaihat))
       # Now do the exergy calculations
       eta_fu_EIOU_X_vec <- matsbyname::matrixproduct_byname(phi_hat_inv_EIOU_denom, CEIOUetaihat) |>
