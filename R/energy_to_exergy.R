@@ -886,14 +886,6 @@ extend_one_matrix_to_exergy <- function(.df = NULL,
     # the energy products needed for converting to exergy.
     # Doing this avoids expanding .m rows or columns,
     # thereby reducing computational complexity and memory consumption.
-    # this_phi_hat <- matsbyname::vec_from_store_byname(a = this_m,
-    #                                                   v = this_phi,
-    #                                                   a_piece = m_piece,
-    #                                                   v_piece = phi_piece,
-    #                                                   notation = notation,
-    #                                                   prepositions = prepositions,
-    #                                                   margin = product_margin) |>
-    #   matsbyname::hatize_byname(keep = "rownames")
     this_phi_vec <- matsbyname::mat_from_store_byname(a = this_m,
                                                       v = this_phi,
                                                       a_piece = m_piece,
