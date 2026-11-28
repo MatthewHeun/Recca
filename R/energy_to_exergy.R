@@ -886,19 +886,30 @@ extend_one_matrix_to_exergy <- function(.df = NULL,
     # the energy products needed for converting to exergy.
     # Doing this avoids expanding .m rows or columns,
     # thereby reducing computational complexity and memory consumption.
-    this_phi_hat <- matsbyname::vec_from_store_byname(a = this_m,
+    # this_phi_hat <- matsbyname::vec_from_store_byname(a = this_m,
+    #                                                   v = this_phi,
+    #                                                   a_piece = m_piece,
+    #                                                   v_piece = phi_piece,
+    #                                                   notation = notation,
+    #                                                   prepositions = prepositions,
+    #                                                   margin = product_margin) |>
+    #   matsbyname::hatize_byname(keep = "rownames")
+    this_phi_vec <- matsbyname::mat_from_store_byname(a = this_m,
                                                       v = this_phi,
                                                       a_piece = m_piece,
                                                       v_piece = phi_piece,
                                                       notation = notation,
                                                       prepositions = prepositions,
-                                                      margin = product_margin) |>
-      matsbyname::hatize_byname(keep = "rownames")
-
+                                                      margin = product_margin,
+                                                      margin_v = product_margin)
     if (product_margin == 1) {
+      this_phi_hat <- this_phi_vec |>
+        matsbyname::hatize_byname(keep = "rownames")
       # Products in m are in rows. Pre-multiply by phi_hat.
       mx <- matsbyname::matrixproduct_byname(this_phi_hat, this_m)
     } else {
+      this_phi_hat <- this_phi_vec |>
+        matsbyname::hatize_byname(keep = "colnames")
       # Products in m are in columns. Post-multiply by phi_hat.
       mx <- matsbyname::matrixproduct_byname(this_m, this_phi_hat)
     }

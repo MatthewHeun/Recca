@@ -530,3 +530,4 @@ test_that("extend_one_matrix_to_exergy() works as expected", {
   phi2 <- Recca::phi_vec["Crude", ]
   expect_equal(energy_val*phi, exergy_val2)
 })
+
