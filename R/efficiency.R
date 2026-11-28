@@ -382,7 +382,8 @@ calc_eta_fu_Y_eiou <- function(.c_mats_eta_phi_vecs = NULL,
       eta_fu_Y_X_vec <- matsbyname::matrixproduct_byname(phi_hat_inv_Y_denom, CYetaihat) |>
         matsbyname::matrixproduct_byname(phi_Y_num) |>
         matsbyname::setcolnames_byname(eta_fu_Y_x) |>
-        matsbyname::setrowtype(matsbyname::rowtype(CYetaihat)) |> matsbyname::setcoltype(eta_fu_Y_x)
+        matsbyname::setrowtype(matsbyname::rowtype(CYetaihat)) |>
+        matsbyname::setcoltype(eta_fu_Y_x)
       # Start building the output list
       outlist <- list(eta_fu_Y_E_vec, eta_fu_Y_X_vec) |>
         magrittr::set_names(c(eta_fu_Y_e, eta_fu_Y_x))
