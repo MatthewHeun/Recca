@@ -379,6 +379,9 @@ calc_eta_fu_Y_eiou <- function(.c_mats_eta_phi_vecs = NULL,
                                                      a_piece = "suff") |>
         matsbyname::setrowtype(matsbyname::coltype(CYetaihat))
       # Now do the exergy calculations
+
+print(paste0("Debug: eta_fu_Y_x = ", eta_fu_Y_x))
+
       eta_fu_Y_X_vec <- matsbyname::matrixproduct_byname(phi_hat_inv_Y_denom, CYetaihat) |>
         matsbyname::matrixproduct_byname(phi_Y_num) |>
         matsbyname::setcolnames_byname(eta_fu_Y_x) |>
