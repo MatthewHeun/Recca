@@ -177,6 +177,18 @@ calc_C_Y_C_EIOU <- function(.sutmats = NULL,
                                          to = vectorized_notation,
                                          flip = TRUE)
 
+    Y_f_details <- Y_fu_details_mat_arrow |>
+      matsbyname::matrixproduct_byname(etai_hat_inv) |>
+      matsbyname::clean_byname()
+
+    U_EIOU_f_details <- U_eiou_fu_details_mat_arrow |>
+      matsbyname::matrixproduct_byname(etai_hat_inv) |>
+      matsbyname::clean_byname()
+
+    list(Y_f_details, U_EIOU_f_details) |>
+      magrittr::set_names(c("Y_f_details", "U_EIOU_f_details"))
+
+
     # Now do the calculation of C_Y and C_U_EIOU.
     # These calculations are the reverse of the
     # calculation that provided the useful version of the
@@ -189,17 +201,17 @@ calc_C_Y_C_EIOU <- function(.sutmats = NULL,
     #   C_Y = Yf_vec_hat_inv * Yfu_details * etai_hat_inv
     #   C_U_EIOU = U_EIOU_f_vec_inv * U_EIOU_fu_details * etai_hat_inv
     # These are equations coded below.
-    C_Y_calc <- Yf_vec_hat_inv |>
-      matsbyname::matrixproduct_byname(Y_fu_details_mat_arrow) |>
-      matsbyname::matrixproduct_byname(etai_hat_inv) |>
-      matsbyname::clean_byname()
-    C_U_EIOU_calc <- UEIOUf_vec_hat_inv |>
-      matsbyname::matrixproduct_byname(U_eiou_fu_details_mat_arrow) |>
-      matsbyname::matrixproduct_byname(etai_hat_inv) |>
-      matsbyname::clean_byname()
-    # Return a named list of results
-    list(C_Y_calc, C_U_EIOU_calc) |>
-      magrittr::set_names(c(C_Y_colname, C_eiou_colname))
+    # C_Y_calc <- Yf_vec_hat_inv |>
+    #   matsbyname::matrixproduct_byname(Y_fu_details_mat_arrow) |>
+    #   matsbyname::matrixproduct_byname(etai_hat_inv) |>
+    #   matsbyname::clean_byname()
+    # C_U_EIOU_calc <- UEIOUf_vec_hat_inv |>
+    #   matsbyname::matrixproduct_byname(U_eiou_fu_details_mat_arrow) |>
+    #   matsbyname::matrixproduct_byname(etai_hat_inv) |>
+    #   matsbyname::clean_byname()
+    # # Return a named list of results
+    # list(C_Y_calc, C_U_EIOU_calc) |>
+    #   magrittr::set_names(c(C_Y_colname, C_eiou_colname))
   }
 
   matsindf::matsindf_apply(.sutmats, FUN = C_func,
