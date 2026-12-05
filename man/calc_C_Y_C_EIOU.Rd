@@ -5,46 +5,35 @@
 \title{Calculate allocation matrices}
 \usage{
 calc_C_Y_C_EIOU(
-  .sutmats = NULL,
-  Y_f = paste0(Recca::psut_cols$Y, "___", Recca::all_stages$final),
+  .df = NULL,
   Y_fu_details = Recca::psut_cols$Y_fu_details,
-  U_eiou_f = paste0(Recca::psut_cols$U_eiou, "___", Recca::all_stages$final),
   U_eiou_fu_details = Recca::psut_cols$U_eiou_fu_details,
   eta_i = Recca::efficiency_cols$eta_i,
   vectorized_notation = RCLabels::arrow_notation,
   details_col_notation = RCLabels::from_notation,
   eta_i_rowtype = "Industry -> Product",
+  country_colname = Recca::psut_cols$country,
+  etai_hat_inv_colname = "etai_hat_inv",
+  Y_f_details = "Y_f_details",
+  U_EIOU_f_details = "U_EIOU_f_details",
+  matnames = "matnames",
+  matvals = "matvals",
   C_Y_colname = Recca::alloc_cols$C_Y,
   C_eiou_colname = Recca::alloc_cols$C_eiou
 )
 }
 \arguments{
-\item{.sutmats}{An optional data frame of mass or energy
-(conserved quantities)
-conversion chains in wide-by-matrix format.}
+\item{.df}{A \code{matsindf}, wide-by-matrices data frame containing the required columns.}
 
-\item{Y_f}{The \strong{Y}_f matrix or the name of a column in \code{.sutmats}
-that contains the same.
-This matrix is the final demand matrix when
-the last stage is final energy.
-Rows should contain names of final energy carriers, and
-columns should contain sectors.
-Default is "Y___Final".}
-
-\item{Y_fu_details}{The \strong{Y}_fu_details matrix or the name of a column in \code{.sutmats}
+\item{Y_fu_details}{The name of a column in \code{.df} that contains
+\strong{Y}_fu_details matrix or the name of a column in \code{.sutmats}
 that contains the same.
 This is a "details" matrix that has
 final energy carriers and sectors in rows (with arrow notation) and
 fu machines and useful energy carriers in columns (with from notation).
+The entries in the matrix are useful energy associated
+with these flows.
 Default is "Y_fu_details".}
-
-\item{U_eiou_f}{The \strong{U}_eiou_f matrix or name of the column in \code{.sutmats}
-that contains the same.
-This matrix is the energy industry own use matrix
-when the last stage is final energy.
-Rows should contain names of final energy carriers, and
-columns should contain EIOU machines.
-Default is "U_EIOU___Final".}
 
 \item{U_eiou_fu_details}{The \strong{U}_eiou_fu_details matrix or the name of a column in \code{.sutmats}
 that contains the same.
@@ -79,67 +68,88 @@ which won't match when post-multiplying
 The default is "Industry -> Product" to enable matching
 column and row types.}
 
-\item{C_Y_colname}{The name of the output column that contains calculated
-allocation matrices for final demand (\strong{C}_Y).
-Default is "C_Y".}
+\item{country_colname}{The string name of the column in \code{.df} that contains country codes.}
 
-\item{C_eiou_colname}{The name of the output column that contains calculated
-allocation matrices for energy industry own use
-(\strong{C}_EIOU).
-Default is "C_EIOU".}
+\item{etai_hat_inv_colname}{The string name of an internally calculated column containing
+diagonal matrices of inverted final-to-useful machine efficiencies.}
+
+\item{Y_f_details}{The string name of an internally calculated column containing
+final-stage versions of the useful-stage details matrix
+(\strong{Y}_fu_details).}
+
+\item{U_EIOU_f_details}{The string name of an internally calculated column containing
+final-stage versions of the useful-stage details matrix
+(\strong{U}_EIOU_fu_details).}
+
+\item{matnames}{The string name of an internally generated column containing names of matrices.}
+
+\item{matvals}{The string name of an internally generated column containing matrices.}
+
+\item{C_Y_colname}{The string name of the output column containing calculated
+final demand allocation matrices (\strong{C}_Y).}
+
+\item{C_eiou_colname}{The string name of the output column containing calculated
+energy industry own use allocation matrices (\strong{C}_EIOU).}
 }
 \value{
-A data frame with pre-existing metadata and two new columns,
+A version of \code{.df} with pre-existing metadata and two new columns,
 \code{C_Y_colname} and \code{C_eiou_colname}.
 }
 \description{
-In the CL-PFU database, allocation matrices (\strong{C}_Y and \strong{C}_U_EIOU)
-at the country level are used to calculate useful energy
+In the CL-PFU database, allocation matrices (\strong{C}_Y and \strong{C}_EIOU)
+are used at the country level to calculate useful energy
 in the final demand (\strong{Y}) and energy industry own use (\strong{U}_EIOU)
 matrices for each individual country.
 The countries are subsequently aggregated to regions.
 Thus, regions do not have allocation matrices.
 This function calculates allocation matrices
-for any region from its
-\strong{Y}_f, \strong{Y}_fu_details,
-\strong{U}_EIOU_f, \strong{U}_EIOU_fu_details, and
+for any aggregated region from individual
+country \strong{Y}_fu_details, \strong{U}_EIOU_fu_details, and
 \strong{eta}_i matrices.
 As such, this function can calculate
 \strong{C}_Y and \strong{C}_EIOU matrices
 that did not formerly exist
 for aggregated regions.
 This function also works for countries where
-the allocation matrix is already known, which
-provides a good way to test the function.
+allocation matrices are already known, which
+provides a good way to test the algorithm
+encoded in this function.
 }
 \details{
-These calculations are the reverse of the
-calculation that provided the useful version of the
-final demand (\strong{Y}_u) and
-energy industry own use matrices (\strong{U}_EIOU_u).
-The original calculations were
-\itemize{
-\item Y_fu_details = Yf_vec_hat x C_Y x eta_i_hat
-\item U_EIOU_fu_details = U_EIOU_f_vec_hat x C_EIOU x eta_i_hat
+The algorithm is as follows:
+\enumerate{
+\item for each country in the aggregation,
+use the useful-stage details matrices
+and final-to-useful efficiencies to
+calculate the final energy associated with each
+useful energy carrier.
+\item Aggregate the final energy version of the
+details matrices.
+\item Calculate final-stage allocation fractions.
 }
 
-where "x" indicates matrix multiplication.
-
-So the calculations for the C matrices are
+The incoming data frame (\code{.df})
+must be a \code{matsindf} data frame and
+is assumed to
+contain the following columns:
 \itemize{
-\item C_Y = Yf_vec_hat_inv x Yfu_details x eta_i_hat_inv
-\item C_EIOU = U_EIOU_f_vec_inv x U_EIOU_fu_details x eta_i_hat_inv
+\item metadata columns such as
+\itemize{
+\item Dataset,
+\item ValidFromVersion,
+\item ValidToVersion,
+\item Country,
+\item EnergyType,
+\item LastStage,
+\item Year,
+\item etc.
+}
+\item \code{Y_fu_details}: contains the useful energy associated with final demand.
+\item \code{U_eiou_fu_details}: contains the useful energy associates with energy industry own use.
+\item \code{eta_i}: contains final-to-useful machine efficiencies
 }
 }
 \examples{
-Yf <- matrix(c(215, 0,
-               0, 45),
-             byrow = TRUE,
-             nrow = 2, ncol = 2,
-             dimnames = list(c("Ef1", "Ef2"),
-                             c("S1", "S2"))) |>
-  matsbyname::setrowtype("Product") |>
-  matsbyname::setcoltype("Industry")
 Yfudetails <- matrix(c(20, 34.5, 0,
                        0, 0, 0,
                        0, 0, 0,
@@ -161,10 +171,10 @@ etai_vec <- matrix(c(0.2,
                                     "col")) |>
   matsbyname::setcoltype("Industry")
 # For simplicity, assume that Y_EIOU_f is the same as Yf.
-U_EIOU_f <- Yf
 U_EIOU_fu_details <- Yfudetails
 
-calc_C_Y_C_EIOU(Y_f = Yf, Y_fu_details = Yfudetails,
-                U_eiou_f = U_EIOU_f, U_eiou_fu_details = U_EIOU_fu_details,
-                eta_i = etai_vec)
+tibble::tibble(Y_fu_details = list(Yfudetails),
+               U_EIOU_fu_details = list(U_EIOU_fu_details),
+               eta_i = list(etai_vec)) |>
+  calc_C_Y_C_EIOU()
 }

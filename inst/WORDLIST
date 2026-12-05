@@ -32,6 +32,7 @@ Javascript
 Kuperus
 LTC
 LTH
+LastStage
 Leontief
 Leontief's
 Lifecycle
@@ -61,14 +62,14 @@ TPES
 UKEnergy
 Ui
 Un
+ValidFromVersion
+ValidToVersion
 WRLD
 WithRCTypes
 WorksheetNames
 WroteMats
 XCC
 XYZ
-Yf
-Yfu
 al
 behaviour
 biofuels
@@ -155,7 +156,6 @@ underset
 unencoded
 unnest
 useX
-vec
 wbWorkbook
 widehat
 zenodo

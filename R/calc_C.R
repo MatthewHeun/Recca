@@ -1,63 +1,63 @@
 #' Calculate allocation matrices
 #'
-#' In the CL-PFU database, allocation matrices (**C**_Y and **C**_U_EIOU)
-#' at the country level are used to calculate useful energy
+#' In the CL-PFU database, allocation matrices (**C**_Y and **C**_EIOU)
+#' are used at the country level to calculate useful energy
 #' in the final demand (**Y**) and energy industry own use (**U**_EIOU)
 #' matrices for each individual country.
 #' The countries are subsequently aggregated to regions.
 #' Thus, regions do not have allocation matrices.
 #' This function calculates allocation matrices
-#' for any region from its
-#' **Y**_f, **Y**_fu_details,
-#' **U**_EIOU_f, **U**_EIOU_fu_details, and
+#' for any aggregated region from individual
+#' country **Y**_fu_details, **U**_EIOU_fu_details, and
 #' **eta**_i matrices.
 #' As such, this function can calculate
 #' **C**_Y and **C**_EIOU matrices
 #' that did not formerly exist
 #' for aggregated regions.
 #' This function also works for countries where
-#' the allocation matrix is already known, which
-#' provides a good way to test the function.
+#' allocation matrices are already known, which
+#' provides a good way to test the algorithm
+#' encoded in this function.
 #'
-#' These calculations are the reverse of the
-#' calculation that provided the useful version of the
-#' final demand (**Y**_u) and
-#' energy industry own use matrices (**U**_EIOU_u).
-#' The original calculations were
+#' The algorithm is as follows:
 #'
-#' - Y_fu_details = Yf_vec_hat x C_Y x eta_i_hat
-#' - U_EIOU_fu_details = U_EIOU_f_vec_hat x C_EIOU x eta_i_hat
+#' 1. for each country in the aggregation,
+#'    use the useful-stage details matrices
+#'    and final-to-useful efficiencies to
+#'    calculate the final energy associated with each
+#'    useful energy carrier.
+#' 2. Aggregate the final energy version of the
+#'    details matrices.
+#' 3. Calculate final-stage allocation fractions.
 #'
-#' where "x" indicates matrix multiplication.
+#' The incoming data frame (`.df`)
+#' must be a `matsindf` data frame and
+#' is assumed to
+#' contain the following columns:
 #'
-#' So the calculations for the C matrices are
+#' - metadata columns such as
+#'     - Dataset,
+#'     - ValidFromVersion,
+#'     - ValidToVersion,
+#'     - Country,
+#'     - EnergyType,
+#'     - LastStage,
+#'     - Year,
+#'     - etc.
+#' - `Y_fu_details`: contains the useful energy associated with final demand.
+#' - `U_eiou_fu_details`: contains the useful energy associates with energy industry own use.
+#' - `eta_i`: contains final-to-useful machine efficiencies
 #'
-#' - C_Y = Yf_vec_hat_inv x Yfu_details x eta_i_hat_inv
-#' - C_EIOU = U_EIOU_f_vec_inv x U_EIOU_fu_details x eta_i_hat_inv
-#'
-#' @param .sutmats An optional data frame of mass or energy
-#'                 (conserved quantities)
-#'                 conversion chains in wide-by-matrix format.
-#' @param Y_f The **Y**_f matrix or the name of a column in `.sutmats`
-#'            that contains the same.
-#'            This matrix is the final demand matrix when
-#'            the last stage is final energy.
-#'            Rows should contain names of final energy carriers, and
-#'            columns should contain sectors.
-#'            Default is "`r paste0(Recca::psut_cols$Y, "___", all_stages$final)`".
-#' @param Y_fu_details The **Y**_fu_details matrix or the name of a column in `.sutmats`
+#' @param .df A `matsindf`, wide-by-matrices data frame containing the required columns.
+#' @param Y_fu_details The name of a column in `.df` that contains
+#'                     **Y**_fu_details matrix or the name of a column in `.sutmats`
 #'                     that contains the same.
 #'                     This is a "details" matrix that has
 #'                     final energy carriers and sectors in rows (with arrow notation) and
 #'                     fu machines and useful energy carriers in columns (with from notation).
+#'                     The entries in the matrix are useful energy associated
+#'                     with these flows.
 #'                     Default is "`r Recca::psut_cols$Y_fu_details`".
-#' @param U_eiou_f The **U**_eiou_f matrix or name of the column in `.sutmats`
-#'                 that contains the same.
-#'                 This matrix is the energy industry own use matrix
-#'                 when the last stage is final energy.
-#'                 Rows should contain names of final energy carriers, and
-#'                 columns should contain EIOU machines.
-#'                 Default is "`r paste0(Recca::psut_cols$U_eiou,  "___", all_stages$final)`".
 #' @param U_eiou_fu_details The **U**_eiou_fu_details matrix or the name of a column in `.sutmats`
 #'                          that contains the same.
 #'                          This is a "details" matrix that has
@@ -88,26 +88,35 @@
 #'                      column and row types.
 #' @param C_Y_colname The name of the output column that contains calculated
 #'                    allocation matrices for final demand (**C**_Y).
-#'                    Default is "`r Recca::alloc_cols$C_Y`".
+#'                    Default is `Recca::alloc_cols$C_Y` or
+#'                    "`r Recca::alloc_cols$C_Y`".
 #' @param C_eiou_colname The name of the output column that contains calculated
-#'                         allocation matrices for energy industry own use
-#'                         (**C**_EIOU).
-#'                         Default is "`r Recca::alloc_cols$C_eiou`".
+#'                       allocation matrices for energy industry own use
+#'                       (**C**_EIOU).
+#'                       Default is `Recca::alloc_cols$C_eiou` or
+#'                       "`r Recca::alloc_cols$C_eiou`".
+#' @param country_colname The string name of the column in `.df` that contains country codes.
+#' @param etai_hat_inv_colname The string name of an internally calculated column containing
+#'                             diagonal matrices of inverted final-to-useful machine efficiencies.
+#' @param Y_f_details The string name of an internally calculated column containing
+#'                    final-stage versions of the useful-stage details matrix
+#'                    (**Y**_fu_details).
+#' @param U_EIOU_f_details The string name of an internally calculated column containing
+#'                         final-stage versions of the useful-stage details matrix
+#'                         (**U**_EIOU_fu_details).
+#' @param matnames The string name of an internally generated column containing names of matrices.
+#' @param matvals The string name of an internally generated column containing matrices.
+#' @param C_Y_colname The string name of the output column containing calculated
+#'                    final demand allocation matrices (**C**_Y).
+#' @param C_eiou_colname The string name of the output column containing calculated
+#'                       energy industry own use allocation matrices (**C**_EIOU).
 #'
-#' @returns A data frame with pre-existing metadata and two new columns,
+#' @returns A version of `.df` with pre-existing metadata and two new columns,
 #'          `C_Y_colname` and `C_eiou_colname`.
 #'
 #' @export
 #'
 #' @examples
-#' Yf <- matrix(c(215, 0,
-#'                0, 45),
-#'              byrow = TRUE,
-#'              nrow = 2, ncol = 2,
-#'              dimnames = list(c("Ef1", "Ef2"),
-#'                              c("S1", "S2"))) |>
-#'   matsbyname::setrowtype("Product") |>
-#'   matsbyname::setcoltype("Industry")
 #' Yfudetails <- matrix(c(20, 34.5, 0,
 #'                        0, 0, 0,
 #'                        0, 0, 0,
@@ -129,95 +138,76 @@
 #'                                     "col")) |>
 #'   matsbyname::setcoltype("Industry")
 #' # For simplicity, assume that Y_EIOU_f is the same as Yf.
-#' U_EIOU_f <- Yf
 #' U_EIOU_fu_details <- Yfudetails
 #'
-#' calc_C_Y_C_EIOU(Y_f = Yf, Y_fu_details = Yfudetails,
-#'                 U_eiou_f = U_EIOU_f, U_eiou_fu_details = U_EIOU_fu_details,
-#'                 eta_i = etai_vec)
-calc_C_Y_C_EIOU <- function(.sutmats = NULL,
-                            Y_f = paste0(Recca::psut_cols$Y, "___", Recca::all_stages$final),
+#' tibble::tibble(Y_fu_details = list(Yfudetails),
+#'                U_EIOU_fu_details = list(U_EIOU_fu_details),
+#'                eta_i = list(etai_vec)) |>
+#'   calc_C_Y_C_EIOU()
+calc_C_Y_C_EIOU <- function(.df = NULL,
                             Y_fu_details = Recca::psut_cols$Y_fu_details,
-                            U_eiou_f = paste0(Recca::psut_cols$U_eiou,  "___", Recca::all_stages$final),
                             U_eiou_fu_details = Recca::psut_cols$U_eiou_fu_details,
                             eta_i = Recca::efficiency_cols$eta_i,
                             vectorized_notation = RCLabels::arrow_notation,
                             details_col_notation = RCLabels::from_notation,
                             eta_i_rowtype = "Industry -> Product",
+                            country_colname = Recca::psut_cols$country,
+                            # Internal column names
+                            etai_hat_inv_colname = "etai_hat_inv",
+                            Y_f_details = "Y_f_details",
+                            U_EIOU_f_details = "U_EIOU_f_details",
+                            matnames = "matnames",
+                            matvals = "matvals",
                             # Output column names
                             C_Y_colname = Recca::alloc_cols$C_Y,
                             C_eiou_colname = Recca::alloc_cols$C_eiou) {
 
+  .df |>
+    dplyr::mutate(
+      "{etai_hat_inv_colname}" := .data[[eta_i]] |>
+        # To get correct row and column types.
+        matsbyname::setrowtype(eta_i_rowtype) |>
+        matsbyname::hatinv_byname(keep = "rownames"),
+      "{Y_f_details}" := .data[[Y_fu_details]] |>
+        matsbyname::switch_notation_byname(margin = 2,
+                                           from = list(details_col_notation),
+                                           to = list(vectorized_notation),
+                                           flip = TRUE) |>
+        # multiply useful stage by inverted efficiencies to obtain final stage energy
+        matsbyname::matrixproduct_byname(.data[[etai_hat_inv_colname]]) |>
+        matsbyname::clean_byname(),
 
-  C_func <- function(Y_f_mat, Y_fu_details_mat,
-                     U_eiou_f_mat, U_eiou_fu_details_mat,
-                     eta_i_vec) {
-    Yf_vec_hat_inv <- Y_f_mat |>
-      matsbyname::vectorize_byname(notation = vectorized_notation) |>
-      matsbyname::hatinv_byname(keep = "rownames")
-    UEIOUf_vec_hat_inv <- U_eiou_f_mat |>
-      matsbyname::vectorize_byname(notation = vectorized_notation) |>
-      matsbyname::hatinv_byname(keep = "rownames")
-    etai_hat_inv <- eta_i_vec |>
-      # To get correct row and column types.
-      matsbyname::setrowtype(eta_i_rowtype) |>
-      matsbyname::hatinv_byname(keep = "rownames")
-
-    # Change notation on details matrices.
-    # This step enables the columns of the details matrices
-    # match the notation of the rows of the etai_hat_inv matrix.
-    Y_fu_details_mat_arrow <- Y_fu_details_mat |>
-      matsbyname::switch_notation_byname(margin = 2,
-                                         from = details_col_notation,
-                                         to = vectorized_notation,
-                                         flip = TRUE)
-    U_eiou_fu_details_mat_arrow <- U_eiou_fu_details_mat |>
-      matsbyname::switch_notation_byname(margin = 2,
-                                         from = details_col_notation,
-                                         to = vectorized_notation,
-                                         flip = TRUE)
-
-    Y_f_details <- Y_fu_details_mat_arrow |>
-      matsbyname::matrixproduct_byname(etai_hat_inv) |>
-      matsbyname::clean_byname()
-
-    U_EIOU_f_details <- U_eiou_fu_details_mat_arrow |>
-      matsbyname::matrixproduct_byname(etai_hat_inv) |>
-      matsbyname::clean_byname()
-
-    list(Y_f_details, U_EIOU_f_details) |>
-      magrittr::set_names(c("Y_f_details", "U_EIOU_f_details"))
-
-
-    # Now do the calculation of C_Y and C_U_EIOU.
-    # These calculations are the reverse of the
-    # calculation that provided the useful version of the
-    # final demand (Y_u) and energy industry own use (U_EIOU_u) matrices.
-    # The original calcs were
-    #   Y_fu_details = Yf_vec_hat * C_Y * etai_hat
-    #   U_EIOU_fu_details = U_EIOU_f_vec_hat * C_U_EIOU * etai_hat
-    # Use matrix algebra to solve the above equations
-    # for C_Y and C_U_EIOU:
-    #   C_Y = Yf_vec_hat_inv * Yfu_details * etai_hat_inv
-    #   C_U_EIOU = U_EIOU_f_vec_inv * U_EIOU_fu_details * etai_hat_inv
-    # These are equations coded below.
-    # C_Y_calc <- Yf_vec_hat_inv |>
-    #   matsbyname::matrixproduct_byname(Y_fu_details_mat_arrow) |>
-    #   matsbyname::matrixproduct_byname(etai_hat_inv) |>
-    #   matsbyname::clean_byname()
-    # C_U_EIOU_calc <- UEIOUf_vec_hat_inv |>
-    #   matsbyname::matrixproduct_byname(U_eiou_fu_details_mat_arrow) |>
-    #   matsbyname::matrixproduct_byname(etai_hat_inv) |>
-    #   matsbyname::clean_byname()
-    # # Return a named list of results
-    # list(C_Y_calc, C_U_EIOU_calc) |>
-    #   magrittr::set_names(c(C_Y_colname, C_eiou_colname))
-  }
-
-  matsindf::matsindf_apply(.sutmats, FUN = C_func,
-                           Y_f_mat = Y_f,
-                           Y_fu_details_mat = Y_fu_details,
-                           U_eiou_f_mat = U_eiou_f,
-                           U_eiou_fu_details_mat = U_eiou_fu_details,
-                           eta_i_vec = eta_i)
+      "{U_EIOU_f_details}" := .data[[U_eiou_fu_details]] |>
+        matsbyname::switch_notation_byname(margin = 2,
+                                           from = list(details_col_notation),
+                                           to = list(vectorized_notation),
+                                           flip = TRUE) |>
+        # multiply useful stage by inverted efficiencies to obtain final stage energy
+        matsbyname::matrixproduct_byname(.data[[etai_hat_inv_colname]]) |>
+        matsbyname::clean_byname(),
+      # Remove the useful-stage details columns prior to pivoting.
+      "{Y_fu_details}" := NULL,
+      "{U_eiou_fu_details}" := NULL,
+      # Remove the eta_i and eta_i_hat_inv columns prior to pivoting
+      "{eta_i}" := NULL,
+      "{etai_hat_inv_colname}" := NULL
+    ) |>
+    # Pivot to get ready to aggregate
+    tidyr::pivot_longer(cols = dplyr::all_of(c(Y_f_details, U_EIOU_f_details)),
+                        names_to = matnames,
+                        values_to = matvals) |>
+    # Group before summing all countries
+    matsindf::group_by_everything_except(c(country_colname, matvals)) |>
+    dplyr::summarise(matvals = matsbyname::sum_byname(matvals, .summarise = TRUE),
+                     .groups = "drop") |>
+    # Pivot wider to separate the details matrices
+    tidyr::pivot_wider(names_from = matnames, values_from = matvals) |>
+    dplyr::mutate(
+      # Calculate fractions of final energy, which are the allocations.
+      "{C_Y_colname}" := matsbyname::fractionize_byname(Y_f_details, margin = 1),
+      "{C_eiou_colname}" := matsbyname::fractionize_byname(U_EIOU_f_details, margin = 1),
+      # Eliminate the unneeded final columns
+      "{Y_f_details}" := NULL,
+      "{U_EIOU_f_details}" := NULL
+    )
 }
