@@ -72,6 +72,11 @@
 #'              Rows should contain machine names and useful energy carriers
 #'              (with arrow notation).
 #'              Default is "`r Recca::efficiency_cols$eta_i`".
+#' @param aggregate A boolean that tells whether to aggregate on the `country` column
+#'                  prior to calculating allocation matrices.
+#'                  Default is `TRUE`.
+#'                  Setting `FALSE` calculates allocation matrices for each country
+#'                  individually.
 #' @param vectorized_notation The notation used internally when a matrix
 #'                            is vectorized.
 #'                            Default is `RCLabels::arrow_notation`.
@@ -148,6 +153,7 @@ calc_C_Y_C_EIOU <- function(.df = NULL,
                             Y_fu_details = Recca::psut_cols$Y_fu_details,
                             U_eiou_fu_details = Recca::psut_cols$U_eiou_fu_details,
                             eta_i = Recca::efficiency_cols$eta_i,
+                            aggregate = TRUE,
                             vectorized_notation = RCLabels::arrow_notation,
                             details_col_notation = RCLabels::from_notation,
                             eta_i_rowtype = "Industry -> Product",
@@ -162,7 +168,7 @@ calc_C_Y_C_EIOU <- function(.df = NULL,
                             C_Y_colname = Recca::alloc_cols$C_Y,
                             C_eiou_colname = Recca::alloc_cols$C_eiou) {
 
-  .df |>
+  f_details <- .df |>
     dplyr::mutate(
       "{etai_hat_inv_colname}" := .data[[eta_i]] |>
         # To get correct row and column types.
@@ -191,17 +197,22 @@ calc_C_Y_C_EIOU <- function(.df = NULL,
       # Remove the eta_i and eta_i_hat_inv columns prior to pivoting
       "{eta_i}" := NULL,
       "{etai_hat_inv_colname}" := NULL
-    ) |>
-    # Pivot to get ready to aggregate
-    tidyr::pivot_longer(cols = dplyr::all_of(c(Y_f_details, U_EIOU_f_details)),
-                        names_to = matnames,
-                        values_to = matvals) |>
-    # Group before summing all countries
-    matsindf::group_by_everything_except(c(country_colname, matvals)) |>
-    dplyr::summarise(matvals = matsbyname::sum_byname(matvals, .summarise = TRUE),
-                     .groups = "drop") |>
-    # Pivot wider to separate the details matrices
-    tidyr::pivot_wider(names_from = matnames, values_from = matvals) |>
+    )
+  if (aggregate) {
+    f_details <- f_details |>
+      # Pivot to get ready to aggregate
+      tidyr::pivot_longer(cols = dplyr::all_of(c(Y_f_details, U_EIOU_f_details)),
+                          names_to = matnames,
+                          values_to = matvals) |>
+      # Group on all columns except country and matvals
+      # before summing all countries.
+      matsindf::group_by_everything_except(c(country_colname, matvals)) |>
+      dplyr::summarise(matvals = matsbyname::sum_byname(matvals, .summarise = TRUE),
+                       .groups = "drop") |>
+      # Pivot wider to separate the details matrices
+      tidyr::pivot_wider(names_from = matnames, values_from = matvals)
+  }
+  f_details |>
     dplyr::mutate(
       # Calculate fractions of final energy, which are the allocations.
       "{C_Y_colname}" := matsbyname::fractionize_byname(Y_f_details, margin = 1),

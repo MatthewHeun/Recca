@@ -1,7 +1,7 @@
-test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
+# In these tests,
+# S is sector, Ef is final energy, Eu is useful energy.
 
-  # In this test,
-  # S is sector, Ef is final energy, Eu is useful energy.
+test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
 
   Yfudetails_A <- matrix(c(20, 34.5, 0,
                            0, 0, 0,
@@ -45,7 +45,9 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
                                              "Ef2 -> S2"),
                                            c("M1 -> Eu1",
                                              "M2 -> Eu2",
-                                             "M3 -> Eu3")))
+                                             "M3 -> Eu3"))) |>
+    matsbyname::setrowtype("Product -> Industry") |>
+    matsbyname::setcoltype("Industry -> Product")
   # Make sure we lose the Country column (it is aggregated)
   expect_true("Country" %notin% names(res_A))
   # But preserve other metadata columns, such as Year
@@ -54,6 +56,10 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
                 matsbyname::iszero_byname())
   expect_true(matsbyname::difference_byname(res_A$C_EIOU[[1]], expected_C_Y_A) |>
                 matsbyname::iszero_byname())
+  expect_equal(matsbyname::rowtype(res_A$C_Y[[1]]),
+               matsbyname::rowtype(expected_C_Y_A))
+  expect_equal(matsbyname::coltype(res_A$C_Y[[1]]),
+               matsbyname::coltype(expected_C_Y_A))
 
   # Country B information
   Yfudetails_B <- matrix(c(50, 20, 0,
@@ -97,7 +103,9 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
                                              "Ef2 -> S2"),
                                            c("M1 -> Eu1",
                                              "M2 -> Eu2",
-                                             "M3 -> Eu3")))
+                                             "M3 -> Eu3"))) |>
+    matsbyname::setrowtype("Product -> Industry") |>
+    matsbyname::setcoltype("Industry -> Product")
   # Make sure we lose the Country column
   expect_true("Country" %notin% names(res_B))
   # But preserve other metadata columns, such as Year
@@ -141,7 +149,9 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
                                               "Ef2 -> S2"),
                                             c("M1 -> Eu1",
                                               "M2 -> Eu2",
-                                              "M3 -> Eu3")))
+                                              "M3 -> Eu3"))) |>
+    matsbyname::setrowtype("Product -> Industry") |>
+    matsbyname::setcoltype("Industry -> Product")
 
   # Make sure we lose the Country column
   expect_true("Country" %notin% names(res_AB))
@@ -166,6 +176,13 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
                 matsbyname::iszero_byname())
   expect_true(matsbyname::difference_byname(res_AB2$C_EIOU[[1]], expected_C_Y_AB) |>
                 matsbyname::iszero_byname())
+
+  # Now try without aggregating
+  df_AB_separate <- dplyr::bind_rows(df_A, df_B)
+  res_AB_separate <- df_AB_separate |>
+    calc_C_Y_C_EIOU(aggregate = FALSE)
+  expect_equal(res_AB_separate$C_Y[[1]], matsbyname::clean_byname(expected_C_Y_A))
+  expect_equal(res_AB_separate$C_Y[[2]], expected_C_Y_B)
 })
 
 
@@ -236,3 +253,4 @@ test_that("calc_C_Y_C_EIOU() works with a zero Y or U_EIOU matrices", {
   expect_true(res_3$C_EIOU[[1]] |>
                  matsbyname::iszero_byname())
 })
+

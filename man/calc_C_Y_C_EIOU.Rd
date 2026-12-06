@@ -9,6 +9,7 @@ calc_C_Y_C_EIOU(
   Y_fu_details = Recca::psut_cols$Y_fu_details,
   U_eiou_fu_details = Recca::psut_cols$U_eiou_fu_details,
   eta_i = Recca::efficiency_cols$eta_i,
+  aggregate = TRUE,
   vectorized_notation = RCLabels::arrow_notation,
   details_col_notation = RCLabels::from_notation,
   eta_i_rowtype = "Industry -> Product",
@@ -50,6 +51,12 @@ This vector gives the energy efficiency of all final-to-useful machines.
 Rows should contain machine names and useful energy carriers
 (with arrow notation).
 Default is "eta_i".}
+
+\item{aggregate}{A boolean that tells whether to aggregate on the \code{country} column
+prior to calculating allocation matrices.
+Default is \code{TRUE}.
+Setting \code{FALSE} calculates allocation matrices for each country
+individually.}
 
 \item{vectorized_notation}{The notation used internally when a matrix
 is vectorized.
