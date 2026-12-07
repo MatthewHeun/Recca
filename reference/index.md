@@ -55,6 +55,9 @@
 
   Calculate **Z**, **K**, **C**, **D**, **A**, **B**, and **O** matrices
 
+- [`calc_C_Y_C_EIOU()`](https://matthewheun.github.io/Recca/reference/calc_C_Y_C_EIOU.md)
+  : Calculate allocation matrices
+
 - [`calc_E()`](https://matthewheun.github.io/Recca/reference/calc_E.md)
   :
 
@@ -166,6 +169,9 @@
 
 - [`extend_fu_details_to_exergy()`](https://matthewheun.github.io/Recca/reference/extend_fu_details_to_exergy.md)
   : Extend the final-to-useful details matrices from energy to exergy
+
+- [`extend_one_matrix_to_exergy()`](https://matthewheun.github.io/Recca/reference/extend_one_matrix_to_exergy.md)
+  : Convert one matrix from energy to exergy
 
 - [`extend_to_exergy()`](https://matthewheun.github.io/Recca/reference/extend_to_exergy.md)
   : Extend an ECC in PSUT format from energy to exergy

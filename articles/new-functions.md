@@ -8,30 +8,32 @@ energy conversion chains (ECCs). Historically, input-output (I-O)
 analysis has been used to analyze “what-if” scenarios involving changes
 to the production structure of an economy. A common scenario asks “how
 will the structure of intermediate industries (represented by
-$\mathbf{U}$ and $\mathbf{V}$ matrices) change when final demand
-(represented by the $\mathbf{Y}$ matrix) changes?” In the economic
+$`\mathbf{U}`$ and $`\mathbf{V}`$ matrices) change when final demand
+(represented by the $`\mathbf{Y}`$ matrix) changes?” In the economic
 arena, Leontief’s early work answered this question via a matrix
-inversion that now bears his name, the “Leontief inverse ($\mathbf{L}$)”
-(Leontief 1941). Analysts with an I-O background will know the famous
-equation $\mathbf{L} = (\mathbf{I} - \mathbf{A})^{- 1}$.
+inversion that now bears his name, the “Leontief inverse
+($`\mathbf{L}`$)” (Leontief 1941). Analysts with an I-O background will
+know the famous equation
+$`\mathbf{L} = (\mathbf{I} - \mathbf{A})^{-1}`$.
 
 The `Recca` package provides functions that perform several “what if”
 analyses for the analyst. Each function has the name `new_*`, where `*`
 indicates the changed matrix or portion of the ECC. Some functions have
 the suffix `_ps` to indicate the functions assume perfect substitution
 (`ps`) of industry inputs throughout the ECC. The `new_*` functions
-return the resource ($\mathbf{R}$), use ($\mathbf{U}$), make
-($\mathbf{V}$), and final demand ($\mathbf{Y}$) matrices that would be
-present under the conditions given by arguments to the `new_*`
+return the resource ($`\mathbf{R}`$), use ($`\mathbf{U}`$), make
+($`\mathbf{V}`$), and final demand ($`\mathbf{Y}`$) matrices that would
+be present under the conditions given by arguments to the `new_*`
 functions. Arguments for new or changed versions of vectors or matrices
 are given the suffix `_prime` in the `new_*` functions. For example, the
-changed version of the use matrix ($\mathbf{U}$) is called `U_prime`.
+changed version of the use matrix ($`\mathbf{U}`$) is called `U_prime`.
 
 For the examples that follow, we’ll use one ECC from the
 `UKEnergy2000mats` data frame which represents a portion of the primary
 and final energy flows through the UK in the year 2000.
 
 ``` r
+
 library(dplyr)
 library(magrittr)
 library(matsbyname)
@@ -68,14 +70,15 @@ and matrices that describe the input-output structure of the ECC.
 
 ### Matrices that describe the ECC
 
-The `new_*` functions take as inputs resource ($\mathbf{R}$), use
-($\mathbf{U}$), make ($\mathbf{V}$), and final demand ($\mathbf{Y}$)
-matrices that describe the ECC.
+The `new_*` functions take as inputs resource ($`\mathbf{R}`$), use
+($`\mathbf{U}`$), make ($`\mathbf{V}`$), and final demand
+($`\mathbf{Y}`$) matrices that describe the ECC.
 
 To look at the ECC, we can draw a Sankey diagram. A Sankey diagram for
 the first row of the `UKEnergyMatsWithR` data frame is given below.
 
 ``` r
+
 make_sankey(OurECC) |> 
   magrittr::extract2("Sankey") |> # Extracts the "Sankey" column
   magrittr::extract2(1) # Extracts the first row of the "Sankey" column
@@ -96,6 +99,7 @@ are given by arguments to the
 function.)
 
 ``` r
+
 IO_mats <- OurECC |> 
   # Obtain the I-O structure of the ECCs
   calc_io_mats()
@@ -138,16 +142,15 @@ dplyr::glimpse(IO_mats)
 ```
 
 With the I-O structure of the ECC determined (and represented by the
-$\mathbf{q}$, $\mathbf{f}$, $\mathbf{h}$, $\mathbf{r}$ and $\mathbf{g}$
-vectors and the $\mathbf{W}$, $\mathbf{Z}$, $\mathbf{K}$, $\mathbf{C}$,
-$\mathbf{D}$, , $\mathbf{A}$,
-$\mathbf{L}_{\mathbf{p}\mathbf{x}\mathbf{p}}$, and
-$\mathbf{L}_{\mathbf{i}\mathbf{x}\mathbf{p}}$ matrices), we can use the
+$`\mathbf{q}`$, $`\mathbf{f}`$, $`\mathbf{h}`$, $`\mathbf{r}`$ and
+$`\mathbf{g}`$ vectors and the $`\mathbf{W}`$, $`\mathbf{Z}`$,
+$`\mathbf{K}`$, $`\mathbf{C}`$, $`\mathbf{D}`$, , $`\mathbf{A}`$,
+$`\mathbf{L_{pxp}}`$, and $`\mathbf{L_{ixp}}`$ matrices), we can use the
 `new_*` functions to ask “what if” questions.
 
 ## What if final demand changes? Function new_Y()
 
-The classic I-O question is “what if final demand ($\mathbf{Y}$)
+The classic I-O question is “what if final demand ($`\mathbf{Y}`$)
 changes?” `Recca` has a function for that:
 [`new_Y()`](https://matthewheun.github.io/Recca/reference/new_Y.md). The
 [`new_Y()`](https://matthewheun.github.io/Recca/reference/new_Y.md)
@@ -156,6 +159,7 @@ in final demand. To demonstrate, we’ll double the `Residential` final
 demand for electricity from the grid (`Elect - Grid`) in our ECC.
 
 ``` r
+
 double <- function(x) {
   2*x
 }
@@ -192,6 +196,7 @@ function to estimate the ECC with the larger final demand for
 residential electricity. The original Sankey diagram is:
 
 ``` r
+
 make_sankey(OurECC) |> 
   extract2("Sankey") |> # Extracts the "Sankey" column
   extract2(1)            # Extracts the first row of the "Sankey" column
@@ -200,6 +205,7 @@ make_sankey(OurECC) |>
 The new Sankey diagram is:
 
 ``` r
+
 DoubleRes <- DoubleRes |> 
   new_Y()
 make_sankey(DoubleRes, R = "R_prime", U = "U_prime", V = "V_prime", Y = "Y_prime") |> 
@@ -229,15 +235,16 @@ function is demonstrated.
 
 ### Resource matrices and vectors
 
-The rate of resource extraction is given by the $\mathbf{R}$ matrix or
-by the $\mathbf{r}$ vector. The resource matrix ($\mathbf{R}$) is
-Industry$\times$Product. Its industries are usually named
+The rate of resource extraction is given by the $`\mathbf{R}`$ matrix or
+by the $`\mathbf{r}`$ vector. The resource matrix ($`\mathbf{R}`$) is
+Industry$`\times`$Product. Its industries are usually named
 `Resources - <Product>`, where `<Product>` is the name of the Product
 produced by that industry.
 ([`clean_byname()`](https://matthewheun.github.io/matsbyname/reference/clean_byname.html)
 removes `0` rows and columns for clarity.)
 
 ``` r
+
 OurECC$R[[1]] |> 
   clean_byname()
 #>                      Crude    NG
@@ -249,10 +256,11 @@ OurECC$R[[1]] |>
 #> [1] "Product"
 ```
 
-The resource vector ($\mathbf{r}$) is a Product column vector containing
-Products that are resources.
+The resource vector ($`\mathbf{r}`$) is a Product column vector
+containing Products that are resources.
 
 ``` r
+
 rvecs <- OurECC |> 
   transmute(
     r = clean_byname(R) |> 
@@ -271,7 +279,7 @@ rvecs$r[[1]]
 
 ### Industry efficiencies and a new resource matrix
 
-The baseline $\mathbf{R}$ matrix is shown above. Let’s say we want to
+The baseline $`\mathbf{R}`$ matrix is shown above. Let’s say we want to
 estimate the effect of a 50 % reduction in the production rate of crude
 oil. So, we cut `Resources - Crude` in half. To execute this reduction,
 we’ll use the
@@ -279,6 +287,7 @@ we’ll use the
 function.
 
 ``` r
+
 half <- function(x){
   x/2
 }
@@ -306,6 +315,7 @@ using the
 function.
 
 ``` r
+
 HalfCrude <- HalfCrude |> 
   calc_eta_i() |> 
   new_R_ps()
@@ -356,6 +366,7 @@ effect of lower crude oil availability with a modified Sankey diagram.
 First, we have the original Sankey diagram.
 
 ``` r
+
 make_sankey(OurECC) |> 
   extract2("Sankey") |> # Extracts the "Sankey" column
   extract2(1) # Extracts the first row of the "Sankey" column
@@ -365,6 +376,7 @@ And here is the modified Sankey diagram showing the much smaller
 `Resources - Crude` extraction rate.
 
 ``` r
+
 make_sankey(HalfCrude, R = "R_prime", U = "U_prime", V = "V_prime", Y = "Y_prime") |> 
   extract2("Sankey") |> # Extracts the "Sankey" column
   extract2(1) # Extracts the first row of the "Sankey" column
@@ -377,6 +389,7 @@ be satisfied.
 Note that both ECCs are in complete energy balance.
 
 ``` r
+
 OurECC |> 
   verify_SUT_energy_balance_with_units() |> 
   select(Country, Year, EnergyType, LastStage, 
@@ -399,6 +412,7 @@ OurECC |>
 ```
 
 ``` r
+
 HalfCrude |> 
   mutate(
     R_plus_V_prime = sum_byname(R_prime, V_prime)
@@ -441,11 +455,12 @@ makes product R1p.
 The R2 industry makes product R2p. Industry I makes product Ip. Product
 Ip is consumed by final demand sectors Y1 and Y2.
 
-The use ($\mathbf{U}$), make ($\mathbf{V}$), final demand
-($\mathbf{Y}$), and unit summation ($\mathbf{S}_{units}$) matrices are
-given below.
+The use ($`\mathbf{U}`$), make ($`\mathbf{V}`$), final demand
+($`\mathbf{Y}`$), and unit summation ($`\mathbf{S}_{units}`$) matrices
+are given below.
 
 ``` r
+
 U <- matrix(c(0, 0, 10,
               0, 0, 10,
               0, 0,  0),
@@ -485,6 +500,7 @@ S_units <- matrix(c(1,
 The Sankey diagram for this simple ECC is given below.
 
 ``` r
+
 make_sankey(R = R, U = U, V = V, Y = Y) |> 
   extract2("Sankey")
 ```
@@ -500,6 +516,7 @@ function with a new k vector that indicates industry I now uses 75/25
 mixture of `R1` and `R2` instead of a 50/50 split between `R1` and `R2`.
 
 ``` r
+
 simple_iomats <- calc_io_mats(R = R, U = U, U_feed = U_feed, V = V, Y = Y, S_units = S_units)
 k_prime <- matrix(c(0.75,
                     0.25), 
@@ -553,5 +570,5 @@ Conversion Chain.” *Applied Energy* 226 (September): 1134–62.
 <https://doi.org/10.1016/j.apenergy.2018.05.109>.
 
 Leontief, Wassily W. 1941. *The Structure of American Economy,
-1919-1929: An Empirical Application of Equilibrium Analysis*. Cambridge,
-Massachusetts: Harvard University Press.
+1919-1929: An Empirical Application of Equilibrium Analysis*. Harvard
+University Press.

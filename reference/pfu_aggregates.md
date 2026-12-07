@@ -202,13 +202,13 @@ aggregations. Similarly, applying
 to an ECC whose last stage is useful cannot provide final stage
 aggregations. See the following table.
 
-|                           |                                                                                                       |                                                                                                       |
-|---------------------------|-------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| ECC last stage –\>        | Final                                                                                                 | Useful                                                                                                |
-| Desired aggregation stage |                                                                                                       |                                                                                                       |
-| Primary                   | [`primary_aggregates()`](https://matthewheun.github.io/Recca/reference/primary_aggregates.md) Note A  | [`primary_aggregates()`](https://matthewheun.github.io/Recca/reference/primary_aggregates.md) Note A  |
-| Final                     | [`finaldemand_aggregates()`](https://matthewheun.github.io/Recca/reference/finaldemand_aggregates.md) | Note B                                                                                                |
-| Useful                    | Note C                                                                                                | [`finaldemand_aggregates()`](https://matthewheun.github.io/Recca/reference/finaldemand_aggregates.md) |
+|  |  |  |
+|----|----|----|
+| ECC last stage –\> | Final | Useful |
+| Desired aggregation stage |  |  |
+| Primary | [`primary_aggregates()`](https://matthewheun.github.io/Recca/reference/primary_aggregates.md) Note A | [`primary_aggregates()`](https://matthewheun.github.io/Recca/reference/primary_aggregates.md) Note A |
+| Final | [`finaldemand_aggregates()`](https://matthewheun.github.io/Recca/reference/finaldemand_aggregates.md) | Note B |
+| Useful | Note C | [`finaldemand_aggregates()`](https://matthewheun.github.io/Recca/reference/finaldemand_aggregates.md) |
 
 For the off-axis aggregations, special considerations are employed in
 this function.

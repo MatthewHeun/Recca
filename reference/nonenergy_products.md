@@ -13,10 +13,6 @@ components".
 nonenergy_products
 ```
 
-## Format
-
-An object of class `list` of length 7.
-
 ## Examples
 
 ``` r

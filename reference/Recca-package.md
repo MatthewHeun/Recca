@@ -20,5 +20,8 @@ Useful links:
 
 Authors:
 
+- Matthew Heun <matthew.heun@me.com>
+  ([ORCID](https://orcid.org/0000-0002-7438-214X))
+
 - Emmanuel Aramendia <e.aramendia@leeds.ac.uk>
   ([ORCID](https://orcid.org/0000-0002-5964-6776))

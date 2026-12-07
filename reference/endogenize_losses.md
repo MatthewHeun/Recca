@@ -157,7 +157,15 @@ in the losses allocation matrix are fractions of each industry's losses
 losses allocation matrix must sum to `1`. The value of `losses_alloc`
 must resolve to a matrix of this form. Options include:
 
-- The default value, namely
+- The string name of a column in `.sutmats` that contains loss
+  allocation matrices for every row in `.sutmats`. The default value is
+  [balance_cols](https://matthewheun.github.io/Recca/reference/balance_cols.md)`$losses_alloc_colname`,
+  the string "LossesAlloc". All industries in the **V** matrix must be
+  present in the rows of the matrices in the `losses_alloc` column. If
+  any of the matrices in the column names `losses_alloc` has a single
+  row, the row is assumed to apply to all industries.
+
+- A reasonable value, such as
   [balance_cols](https://matthewheun.github.io/Recca/reference/balance_cols.md)`$default_losses_alloc`,
   a 1x1 matrix with a row named "All industries", a column named "Waste
   heat", and a value of `1`. This default matrix ascribes losses from
@@ -167,16 +175,9 @@ must resolve to a matrix of this form. Options include:
   columns, rows sum to 1.0) to be applied to all rows in the
   wide-by-matrices data frame supplied in `.sutmats`. All industries in
   the **V** matrix must be present in the rows of `losses_alloc`. If the
-  matrix has a single row (as the default,
+  matrix has a single row (as
   [balance_cols](https://matthewheun.github.io/Recca/reference/balance_cols.md)`$default_losses_alloc`),
   it is assumed to apply to all industries.
-
-- The string name of a column in `.sutmats` that contains loss
-  allocation matrices for every row in `.sutmats`. All industries in the
-  **V** matrix must be present in the rows of the matrices in the
-  `losses_alloc` column. If any of the matrices in the column names
-  `losses_alloc` has a single row, the row is assumed to apply to all
-  industries.
 
 ### Intra-industry balances
 

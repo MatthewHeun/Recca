@@ -54,6 +54,7 @@ matrices for each grouping using the
 function.
 
 ``` r
+
 library(tibble)
 S_units <- UKEnergy2000tidy %>%
   dplyr::group_by(Country, Year, EnergyType, LastStage) %>%
@@ -68,15 +69,16 @@ tibble::glimpse(S_units)
 #> $ S_units    <list> <<matrix[12 x 1]>>, <<matrix[20 x 5]>>, <<matrix[16 x 1]>>,…
 ```
 
-And we can identify which entries belong in the resource ($\mathbf{R}$),
-make ($\mathbf{V}$), use ($\mathbf{U}$), and final demand ($\mathbf{Y}$)
-matrices with the
+And we can identify which entries belong in the resource
+($`\mathbf{R}`$), make ($`\mathbf{V}`$), use ($`\mathbf{U}`$), and final
+demand ($`\mathbf{Y}`$) matrices with the
 [`IEATools::add_psut_matnames()`](https://matthewheun.github.io/IEATools/reference/add_psut_matnames.html)
 and
 [`IEATools::add_row_col_meta()`](https://matthewheun.github.io/IEATools/reference/add_row_col_meta.html)
 functions.
 
 ``` r
+
 WithNames <- UKEnergy2000tidy %>%
   # Add a column indicating the matrix in which this entry belongs (U, V, or Y).
   IEATools::add_psut_matnames() %>%
@@ -110,6 +112,7 @@ coltypes, we can collapse all data to matrices and add a unit summation
 matrix (`S_units`).
 
 ``` r
+
 AsMats <- WithNames %>%
   # Collapse to matrices using functions in the matsindf package
   dplyr::group_by(Country, Year, EnergyType, LastStage, matnames) %>%
@@ -158,6 +161,7 @@ To determine the I-O structure of an ECC, use the
 function.
 
 ``` r
+
 library(tidyr)
 mats <- UKEnergy2000mats %>% 
   tidyr::spread(key = matrix.name, value = matrix) %>% 
@@ -184,6 +188,7 @@ matrices as arguments. The
 function gives several I-O matrices in its returned list.
 
 ``` r
+
 class(IO_list)
 #> [1] "list"
 names(IO_list)
@@ -205,10 +210,8 @@ IO_list[["y"]]
 
 The same calculations can be performed by supplying a named list to
 `Recca` functions. In this approach, all original data are returned in
-the list. So in this case, matrices $\mathbf{U}$, $\mathbf{V}$,
-$\mathbf{Y}$, and
-$\mathbf{S}_{\mathbf{u}\mathbf{n}\mathbf{i}\mathbf{t}\mathbf{s}}$ are
-also returned from the
+the list. So in this case, matrices $`\mathbf{U}`$, $`\mathbf{V}`$,
+$`\mathbf{Y}`$, and $`\mathbf{S_{units}}`$ are also returned from the
 [`calc_io_mats()`](https://matthewheun.github.io/Recca/reference/calc_io_mats.md)
 function. When a list is supplied to a `Recca` function in the
 `.sutmats` argument, most other input arguments must be strings that
@@ -219,6 +222,7 @@ standard nomenclature, most `Recca` functions can use the default
 arguments for input and output items in the list.
 
 ``` r
+
 IO_from_list <- calc_io_mats(list(R = R, U = U, U_feed = U_feed, V = V, Y = Y, S_units = S_units))
 class(IO_from_list)
 #> [1] "list"
@@ -263,14 +267,16 @@ functions, with new columns added to the right side of the data frame
 supplied to the `.sutmats` argument.
 
 ``` r
+
 IO_df <- mats %>% calc_io_mats()
 ```
 
-By inspecting `IO_df`, we can see, for example, that one $\mathbf{y}$
+By inspecting `IO_df`, we can see, for example, that one $`\mathbf{y}`$
 vector was calculated for each of the four rows of `mats`. The same is
 true for all I-O matrices calculated by `calc_io_mats`.
 
 ``` r
+
 class(IO_df)
 #> [1] "tbl_df"     "tbl"        "data.frame"
 names(IO_df)
@@ -361,6 +367,7 @@ calculates `U_prime` and `V_prime` matrices which represent the ECC that
 would be required to meet the new final demand represented by `Y_prime`.
 
 ``` r
+
 Double_demand <- IO_df %>% 
   dplyr::mutate(
     Y_prime = matsbyname::hadamardproduct_byname(2, Y)
@@ -437,7 +444,7 @@ energy ratio (GER), a net energy ratio (NER), and the ratio of NER to
 GER. GER is commonly called energy return on investment (EROI). (See
 [Brandt & Dale (2011)](https://doi.org/10.3390/en4081211).) These ERRs
 can be calculated for a variety of system boundaries. ERRs for the
-$\gamma$ system boundary can be calculated readily using the
+$`\gamma`$ system boundary can be calculated readily using the
 [`calc_ERRs_gamma()`](https://matthewheun.github.io/Recca/reference/calc_ERRs_gamma.md)
 function. All three ERRs are calculated at the same time. The ERRs are
 `NA` for industries in which inputs or outputs are unit-inhomogeneous.
@@ -447,6 +454,7 @@ grid). The results below are identical to Fig. 6 in [Heun et al.
 (2018)](https://doi.org/10.1016/j.apenergy.2018.05.109).
 
 ``` r
+
 ERRs <- IO_df %>% 
   calc_ERRs_gamma()
 ERRs$ger_gamma[[1]]
@@ -511,6 +519,7 @@ in the appropriate places. The results below are identical to Fig. 9 in
 [Heun et al. (2018)](https://doi.org/10.1016/j.apenergy.2018.05.109).
 
 ``` r
+
 etas <- IO_df %>% 
   calc_eta_i()
 names(etas)
@@ -576,46 +585,79 @@ and
 
 The function
 [`calc_embodied_mats()`](https://matthewheun.github.io/Recca/reference/calc_embodied_mats.md)
-calculates embodied energy in final demand products ($p$) and final
-demand sectors ($s$).
+calculates embodied energy in final demand products ($`p`$) and final
+demand sectors ($`s`$).
 
 Outputs from
 [`calc_embodied_mats()`](https://matthewheun.github.io/Recca/reference/calc_embodied_mats.md)
 include the following matrices:
 
-|                                                                                                                                 Matrix | Description (rows$\times$columns)                                                                                                                                          |
-|---------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|                                                                                         $\mathbf{G} = \mathbf{G}_{R} + \mathbf{G}_{V}$ | Industry and resource stocks output requirements for final demand ($(r + i) \times p$)                                                                                     |
-|                         $\mathbf{G}_{R} = \mathbf{R}{\widehat{\mathbf{q}}}^{- 1}\underset{p \times p}{\mathbf{L}}\widehat{\mathbf{y}}$ | Resource stocks output requirements for final demand ($r \times p$)                                                                                                        |
-|                                                               $\mathbf{G}_{V} = \underset{i \times p}{\mathbf{L}}\widehat{\mathbf{y}}$ | Industry output requirements for final demand ($i \times p$)                                                                                                               |
-|                                                                                         $\mathbf{H} = \mathbf{H}_{R} + \mathbf{H}_{V}$ | Industry and resource stocks output requirements for final demand sectors ($(r + i) \times s$)                                                                             |
-|                                   $\mathbf{H}_{R} = \mathbf{R}{\widehat{\mathbf{q}}}^{- 1}\underset{p \times p}{\mathbf{L}}\mathbf{Y}$ | Resource stocks output requirements for final demand sectors ($r \times s$)                                                                                                |
-|                                                                         $\mathbf{H}_{V} = \underset{i \times p}{\mathbf{L}}\mathbf{Y}$ | Industry output requirements for final demand sectors ($i \times s$)                                                                                                       |
-| $\mathbf{E} = \left\lbrack (\mathbf{R} + \mathbf{V})^{T} - \mathbf{U}_{feed} \right\rbrack{\widehat{(\mathbf{r} + \mathbf{g})}}^{- 1}$ | Energy or services produced ($+$) or consumed ($-$) per unit output by industries (in columns) ($p \times i$)                                                              |
-|                                                                                              $\mathbf{r} = \bar{\mathbf{R}}\mathbf{i}$ | Row sums of $\mathbf{R}$ matrix; works only when $\mathbf{R}$ is unit-homogeneous                                                                                          |
-|                                                                                              $\mathbf{g} = \bar{\mathbf{V}}\mathbf{i}$ | Row sums of $\mathbf{V}$ matrix; works only when $\mathbf{V}$ is unit-homogeneous                                                                                          |
-|                                                                                                                       $\mathbf{e}_{i}$ | Rows of $\mathbf{E}$; subscript $i$ indicates energy products                                                                                                              |
-|                                                                                  $\mathbf{Q}_{i} = \widehat{\mathbf{e}_{i}}\mathbf{G}$ | Sources (positive entries) and consumption (negative entries) by industries (in rows) of embodied energy products (subscript $i$) in consumed energy products (in columns) |
-|                                                                                                                   $\mathbf{Q}_{i}^{+}$ | $\mathbf{Q}_{i}$ with negative entries set to zero                                                                                                                         |
-|                                                                                                         $\mathbf{i}\mathbf{Q}_{i}^{+}$ | Column sums (to form row vectors) of $\mathbf{Q}_{i}^{+}$ (embodied product $\times$ embodying products                                                                    |
-|                                                                                                                       $\mathbf{M}_{p}$ | Each row is one $\mathbf{i}\mathbf{Q}_{i}^{+}$ to show embodied energy products in each embodying energy product (embodied products $\times$ embodying products)           |
-|                                                                $\mathbf{M}_{s} = \mathbf{M}_{p}{\widehat{\mathbf{q}}}^{- 1}\mathbf{Y}$ | Embodied energy products consumed by final demand sectors (embodied products $\times$ consuming final demand sectors)                                                      |
+| Matrix | Description (rows$`\times`$columns) |
+|---:|:---|
+| $`\mathbf{G} =
+\mathbf{G}_R + \mathbf{G}_V`$ | Industry and resource stocks output requirements for final demand ($`(r + i) \times p`$) |
+| $`\mathbf{G}_R =
+\mathbf{R}
+\widehat{\mathbf{q}}^{\mathrm{-}1}
+\underset{\mathrm{p} \times
+\mathrm{p}}{\mathbf{L}}
+\hat{\mathbf{y}}`$ | Resource stocks output requirements for final demand ($`r \times p`$) |
+| $`\mathbf{G}_V =
+\underset{\mathrm{i} \times
+\mathrm{p}}{\mathbf{L}}
+\widehat{\mathbf{y}}`$ | Industry output requirements for final demand ($`i \times p`$) |
+| $`\mathbf{H} =
+\mathbf{H}_R + \mathbf{H}_V`$ | Industry and resource stocks output requirements for final demand sectors ($`(r + i) \times s`$) |
+| $`\mathbf{H}_R =
+\mathbf{R}
+\widehat{\mathbf{q}}^{\mathrm{-}1}
+\underset{\mathrm{p} \times
+\mathrm{p}}{\mathbf{L}}\mathbf{Y}`$ | Resource stocks output requirements for final demand sectors ($`r \times s`$) |
+| $`\mathbf{H}_V =
+\underset{\mathrm{i} \times
+\mathrm{p}}{\mathbf{L}}\mathbf{Y}`$ | Industry output requirements for final demand sectors ($`i \times s`$) |
+| $`\mathbf{E} =
+[ (\mathbf{R} +
+\mathbf{V})^\mathrm{T} -
+\mathbf{U}_{feed} ]
+\widehat{(\mathbf{r} +
+\mathbf{g})}^{-1}`$ | Energy or services produced ($`+`$) or consumed ($`-`$) per unit output by industries (in columns) ($`p \times i`$) |
+| $`\mathbf{r} =
+\bar{\mathbf{R}} \mathbf{i}`$ | Row sums of $`\mathbf{R}`$ matrix; works only when $`\mathbf{R}`$ is unit-homogeneous |
+| $`\mathbf{g} =
+\bar{\mathbf{V}} \mathbf{i}`$ | Row sums of $`\mathbf{V}`$ matrix; works only when $`\mathbf{V}`$ is unit-homogeneous |
+| $`\mathbf{e}_i`$ | Rows of $`\mathbf{E}`$; subscript $`i`$ indicates energy products |
+| $`\mathbf{Q}_i =
+\widehat{\mathbf{e}_i} \mathbf{G}`$ | Sources (positive entries) and consumption (negative entries) by industries (in rows) of embodied energy products (subscript $`i`$) in consumed energy products (in columns) |
+| $`\mathbf{Q}_i^+`$ | $`\mathbf{Q}_i`$ with negative entries set to zero |
+| $`\mathbf{i} \mathbf{Q}_i^+`$ | Column sums (to form row vectors) of $`\mathbf{Q}_i^+`$ (embodied product $`\times`$ embodying products |
+| $`\mathbf{M}_p`$ | Each row is one $`\mathbf{i} \mathbf{Q}_i^+`$ to show embodied energy products in each embodying energy product (embodied products $`\times`$ embodying products) |
+| $`\mathbf{M}_s = \mathbf{M}_p
+\hat{\mathbf{q}}^{-1} \mathbf{Y}`$ | Embodied energy products consumed by final demand sectors (embodied products $`\times`$ consuming final demand sectors) |
 
 [`calc_embodied_mats()`](https://matthewheun.github.io/Recca/reference/calc_embodied_mats.md)
-also calculates $\mathbf{F}_{footprint}$ and $\mathbf{F}_{ef\! fects}$
-matrices, which answer the questions (respectively) “What is the
-fractional composition of embodied energy of each final demand energy
-type?” and “What is the fractional destination of a given upstream
-energy product?” The calculations can be performed for each final demand
-product or each final demand sector. The following table describes these
-matrices.
+also calculates $`\mathbf{F}_{footprint}`$ and
+$`\mathbf{F}_{ef\!fects}`$ matrices, which answer the questions
+(respectively) “What is the fractional composition of embodied energy of
+each final demand energy type?” and “What is the fractional destination
+of a given upstream energy product?” The calculations can be performed
+for each final demand product or each final demand sector. The following
+table describes these matrices.
 
-|                                                                                              Matrix | Description                                                                                                                                                                         |
-|----------------------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|  $\mathbf{F}_{footprint,p} = \mathbf{M}_{p}\left( \widehat{\mathbf{i}\mathbf{M}_{p}} \right)^{- 1}$ | Each final demand product (columns) contains embodied energy. On a fractional basis, where does that embodied energy come from (rows)? Columns sum to 1.                            |
-| $\mathbf{F}_{ef\! fects,p} = \left( \widehat{\mathbf{M}_{p}}\mathbf{i} \right)^{- 1}\mathbf{M}_{p}$ | Each upstream energy product (rows) becomes embodied somewhere. On a fractional basis, where does that upstream energy become embodied (columns)? Rows sum to 1.                    |
-|  $\mathbf{F}_{footprint,s} = \mathbf{M}_{s}\left( \widehat{\mathbf{i}\mathbf{M}_{s}} \right)^{- 1}$ | Each final demand sector (columns) consumes embodied energy. On a fractional basis, where does the consumed embodied energy come from (rows)? Columns sum to 1.                     |
-| $\mathbf{F}_{ef\! fects,s} = \left( \widehat{\mathbf{M}_{s}}\mathbf{i} \right)^{- 1}\mathbf{M}_{s}$ | Each embodied upstream energy product (rows) is consumed by a final demand sector. On a fractional basis, where is that embodied upstream energy consumed (columns)? Rows sum to 1. |
+| Matrix | Description |
+|---:|:---|
+| $`\mathbf{F}_{footprint,p} =
+\mathbf{M}_p
+(\widehat{\mathbf{i} \mathbf{M}_p})^{-1}`$ | Each final demand product (columns) contains embodied energy. On a fractional basis, where does that embodied energy come from (rows)? Columns sum to 1. |
+| $`\mathbf{F}_{ef\!fects,p} =
+(\widehat{\mathbf{M}_p} \mathbf{i})^{-1}
+\mathbf{M}_p`$ | Each upstream energy product (rows) becomes embodied somewhere. On a fractional basis, where does that upstream energy become embodied (columns)? Rows sum to 1. |
+| $`\mathbf{F}_{footprint,s} =
+\mathbf{M}_s
+(\widehat{\mathbf{i} \mathbf{M}_s})^{-1}`$ | Each final demand sector (columns) consumes embodied energy. On a fractional basis, where does the consumed embodied energy come from (rows)? Columns sum to 1. |
+| $`\mathbf{F}_{ef\!fects,s} =
+(\widehat{\mathbf{M}_s} \mathbf{i})^{-1}
+\mathbf{M}_s`$ | Each embodied upstream energy product (rows) is consumed by a final demand sector. On a fractional basis, where is that embodied upstream energy consumed (columns)? Rows sum to 1. |
 
 Finally, embodied energy efficiencies can be calculated as final demand
 energy divided by embodied energy. Again, efficiencies can be calculated
@@ -623,14 +665,17 @@ for each final demand product or each final demand sector. The
 [`calc_embodied_etas()`](https://matthewheun.github.io/Recca/reference/calc_embodied_etas.md)
 function does this computation.
 
-|                                                                                                        Matrix | Description                                                                                               |
-|--------------------------------------------------------------------------------------------------------------:|:----------------------------------------------------------------------------------------------------------|
-|                            $\eta_{p} = \left( \widehat{\mathbf{G}^{T}\mathbf{s}_{r}} \right)^{- 1}\mathbf{y}$ | Final demand product (rows) divided by embodied primary energy of that final demand product               |
-| $\eta_{s} = \left( \widehat{\mathbf{s}_{r}\mathbf{H}} \right)^{- 1}\left( {\mathbf{i}\mathbf{Y}} \right)^{T}$ | Energy consumed by final demand sector (rows) divided by embodied energy input to the final demand sector |
+| Matrix | Description |
+|---:|:---|
+| $`\eta_p = (\widehat{\mathbf{G}^\mathrm{T}
+\mathbf{s}_r})^{-1} \mathbf{y}`$ | Final demand product (rows) divided by embodied primary energy of that final demand product |
+| $`\eta_s = (\widehat{\mathbf{s}_r \mathbf{H}})^{-1}
+(\mathbf{iY})^{\mathrm{T}}`$ | Energy consumed by final demand sector (rows) divided by embodied energy input to the final demand sector |
 
-Note: $\mathbf{s}_{r}$ is a selection vector for resource industries.
+Note: $`\mathbf{s}_r`$ is a selection vector for resource industries.
 
 ``` r
+
 primary_machine_names <- c("Resources - Crude", "Resources - NG")
 
 embodied_mats <- IO_df %>% 
@@ -662,6 +707,7 @@ give final demand services and their units. The column gives
 efficiencies in units of service per ktoe of energy.
 
 ``` r
+
 embodied_mats$eta_p[[3]]
 #>                             Industry
 #> Freight [tonne-km/year]          Inf

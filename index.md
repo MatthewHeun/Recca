@@ -25,6 +25,7 @@ matrices and written with plain names for functions and data.. The
 You can install `Recca` from github with:
 
 ``` r
+
 # install devtools if not already installed
 # install.packages("devtools")
 devtools::install_github("MatthewHeun/Recca")

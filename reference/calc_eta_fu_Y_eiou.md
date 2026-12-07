@@ -138,7 +138,7 @@ carriers that correspond to the prefixes of **C_Y** and **C_EIOU** rows
 and the suffixes of **C_Y** and **C_EIOU** columns. See examples.
 
 This function uses
-[`matsbyname::vec_from_store_byname()`](https://matthewheun.github.io/matsbyname/reference/vec_from_store_byname.html)
+[`matsbyname::mat_from_store_byname()`](https://matthewheun.github.io/matsbyname/reference/mat_from_store_byname.html)
 to construct the `eta_i` and `phi` vectors before multiplying, thereby
 eliminating unnecessary growth of the output matrices.
 
@@ -199,6 +199,11 @@ phi
 #> LTH.50.C    0.07736345
 #> MTH.100.C   0.20099156
 res <- calc_eta_fu_Y_eiou(C_Y = C_Y, C_eiou = C_Y, eta_i = eta_i, phi = phi)
+#> [1] "Debug: eta_fu_Y_x = etafu_Y_X"
+#> [1] "Debug: my_mat = "
+#>                                          phi
+#> Electricity -> Non-ferrous metals 0.47187717
+#> PSB -> Residential                0.03173049
 res$eta_fu_Y_E
 #> NULL
 res$eta_fu_EIOU_E # Same because C_Y and C_EIOU are same
@@ -209,6 +214,11 @@ res$eta_fu_EIOU_X # Same because C_Y and C_EIOU are same
 #> NULL
 res2 <- calc_eta_fu_Y_eiou(C_Y = C_Y, C_eiou = C_Y, eta_i = eta_i, phi = phi,
                            matricize = FALSE)
+#> [1] "Debug: eta_fu_Y_x = etafu_Y_X"
+#> [1] "Debug: my_mat = "
+#>                                          phi
+#> Electricity -> Non-ferrous metals 0.47187717
+#> PSB -> Residential                0.03173049
 res2$eta_fu_Y_E
 #> NULL
 res2$eta_fu_Y_X

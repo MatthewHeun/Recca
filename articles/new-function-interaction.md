@@ -22,11 +22,12 @@ makes product R1p.
 The R2 industry makes product R2p. Industry I makes product Ip. Product
 Ip is consumed by final demand sectors Y1 and Y2.
 
-The resources ($\mathbf{R}$), use ($\mathbf{U}$), make ($\mathbf{V}$),
-final demand ($\mathbf{Y}$), and unit summation ($\mathbf{S}_{units}$)
-matrices are given below.
+The resources ($`\mathbf{R}`$), use ($`\mathbf{U}`$), make
+($`\mathbf{V}`$), final demand ($`\mathbf{Y}`$), and unit summation
+($`\mathbf{S}_{units}`$) matrices are given below.
 
 ``` r
+
 library(magrittr)
 library(matsbyname)
 library(Recca)
@@ -76,6 +77,7 @@ returns a list with a named item “Sankey” that we must extract to insert
 the diagram into this vignette.
 
 ``` r
+
 make_sankey(R = R, U = U, V = V, Y = Y) %>% 
   extract2("Sankey")
 ```
@@ -93,6 +95,7 @@ function with a new k vector that indicates industry I now uses 20 quads
 of `R1` instead of a 50/50 split between `R1` and `R2`.
 
 ``` r
+
 library(Recca)
 iomats <- calc_io_mats(R = R, U = U, U_feed = U_feed, V = V, Y = Y, S_units = S_units)
 k_prime <- matrix(c(1,
@@ -135,6 +138,7 @@ But we’ll call
 function.
 
 ``` r
+
 Y_prime <- matrix(c(0, 0,
                     0, 0, 
                     4, 2),
@@ -185,6 +189,7 @@ structure of the ECC to
 following code demonstrates the approach.
 
 ``` r
+
 iomats2 <- calc_io_mats(R = change_input_proportions$R_prime, 
                         U = change_input_proportions$U_prime, 
                         U_feed = change_input_proportions$U_feed_prime,

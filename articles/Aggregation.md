@@ -8,14 +8,14 @@ chains.
 
 The types of aggregation are shown in the following table.
 
-|                                                                                              Function | Meaning                                                                            |
-|------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------|
-|         [`primary_aggregates()`](https://matthewheun.github.io/Recca/reference/primary_aggregates.md) | Aggregates primary energy                                                          |
+| Function | Meaning |
+|---:|:---|
+| [`primary_aggregates()`](https://matthewheun.github.io/Recca/reference/primary_aggregates.md) | Aggregates primary energy |
 | [`finaldemand_aggregates()`](https://matthewheun.github.io/Recca/reference/finaldemand_aggregates.md) | Aggregates final demand energy, the last stage in an energy conversion chain (ECC) |
-|           [`region_aggregates()`](https://matthewheun.github.io/Recca/reference/region_aggregates.md) | Aggregates regions                                                                 |
-| [`despecified_aggregates()`](https://matthewheun.github.io/Recca/reference/despecified_aggregates.md) | Despecifies industries and products, then aggregates                               |
-|         [`grouped_aggregates()`](https://matthewheun.github.io/Recca/reference/grouped_aggregates.md) | Groups industries and products, then aggregates                                    |
-|                 [`pfu_aggregates()`](https://matthewheun.github.io/Recca/reference/pfu_aggregates.md) | Aggregates to primary, final, and useful stages of an ECC                          |
+| [`region_aggregates()`](https://matthewheun.github.io/Recca/reference/region_aggregates.md) | Aggregates regions |
+| [`despecified_aggregates()`](https://matthewheun.github.io/Recca/reference/despecified_aggregates.md) | Despecifies industries and products, then aggregates |
+| [`grouped_aggregates()`](https://matthewheun.github.io/Recca/reference/grouped_aggregates.md) | Groups industries and products, then aggregates |
+| [`pfu_aggregates()`](https://matthewheun.github.io/Recca/reference/pfu_aggregates.md) | Aggregates to primary, final, and useful stages of an ECC |
 
 This vignette describes those functions and demonstrates their use.
 
@@ -34,6 +34,7 @@ because there is no difference between net and gross aggregation for
 primary energy. Net and gross primary aggregates are identical.
 
 ``` r
+
 library(matsbyname)
 p_industries <- c("Resources [of Crude]", "Resources [of NG]")
 # Calculate primary total aggregates
@@ -70,6 +71,7 @@ In the next example, both net and gross aggregation columns are created
 function discussed below.
 
 ``` r
+
 res2 <- ECCs %>%
   Recca::primary_aggregates(p_industries = p_industries,
                             add_net_gross_cols = TRUE,
@@ -101,6 +103,7 @@ final demand includes energy industry own use (EIOU). Net final demand
 does not.
 
 ``` r
+
 fd_sectors <- c("Residential", "Transport")
 res <- ECCs %>%
   Recca::finaldemand_aggregates(fd_sectors = fd_sectors, by = "Sector")
@@ -200,6 +203,7 @@ The following code produces this modification to pretend that rows of
 the data frame apply to different countries.
 
 ``` r
+
 ECCs_for_region_agg <- ECCs |> 
   dplyr::mutate(
     Country = c("USA", "GBR", "CAN", "FRA"), 
@@ -222,6 +226,7 @@ Given this modification, we aggregate to continents with the following
 code.
 
 ``` r
+
 continent_aggregations <- ECCs_for_region_agg |> 
   Recca::region_aggregates(many_colname = "Country", few_colname = "Continent")
 continent_aggregations
@@ -237,6 +242,7 @@ By default, `many_colname` is replaced by the common values in
 `few_colname`. A simple rename can override this default behaviour.
 
 ``` r
+
 continent_aggregations |> 
   dplyr::rename(
     Continent = Country
@@ -262,6 +268,7 @@ columns with resulting identical names. See the comments in the examples
 below.
 
 ``` r
+
 despecified_aggs <- ECCs |> 
   # Accept the default "noun" aggregation
   # and the default "_aggregated" suffix for 
@@ -480,6 +487,7 @@ map. An aggregation map is a named list where list members are
 aggregated to member names.
 
 ``` r
+
 agg_map <- list(`Crude oil` = c("Crude", "Crude [from Dist.]", "Crude [from Fields]"), 
                 `Oil and oil products` = c("Diesel", "Diesel [from Dist.]", 
                                            "Petrol", "Petrol [from Dist.]"), 
@@ -493,6 +501,7 @@ to do the desired aggregation. Aggregation columns are added to the
 right of the `.sut_data` data frame.
 
 ``` r
+
 # Here is an original use matrix.
 ECCs$U[[1]]
 #>                     Crude dist. Diesel dist. Elect. grid Gas wells & proc.
@@ -561,6 +570,7 @@ frame. Primary industries and final demand sectors are specified as
 character vectors in the `p_industries` and `fd_sectors` arguments.
 
 ``` r
+
 # Get the defaul separator for column names
 sep <- Recca::all_stages$last_stage_sep
 # Set primary industry names and final demand sector names
