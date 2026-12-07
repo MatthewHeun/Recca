@@ -21,7 +21,7 @@
 #'
 #' The algorithm is as follows:
 #'
-#' 1. for each country in the aggregation,
+#' 1. For each country in the aggregation,
 #'    use the useful-stage details matrices
 #'    and final-to-useful efficiencies to
 #'    calculate the final energy associated with each
