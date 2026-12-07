@@ -11,6 +11,8 @@ Cite all releases of `Recca` with doi
 which always resolves to the latest release.
 
 
+## Recca 0.1.68 (2026-12-07)
+
 * New function `calc_C_Y_C_EIOU()` calculates allocation matrices
   for any region. This is particularly helpful
   for aggregated regions that do not have a-priori allocation
