@@ -125,7 +125,7 @@ encoded in this function.
 \details{
 The algorithm is as follows:
 \enumerate{
-\item for each country in the aggregation,
+\item For each country in the aggregation,
 use the useful-stage details matrices
 and final-to-useful efficiencies to
 calculate the final energy associated with each
