@@ -127,7 +127,7 @@ that correspond to the prefixes of
 \strong{C_Y} and \strong{C_EIOU} columns.
 See examples.
 
-This function uses \code{\link[matsbyname:vec_from_store_byname]{matsbyname::vec_from_store_byname()}}
+This function uses \code{\link[matsbyname:mat_from_store_byname]{matsbyname::mat_from_store_byname()}}
 to construct the \code{eta_i} and \code{phi} vectors before multiplying, thereby
 eliminating unnecessary growth of the output matrices.
 }

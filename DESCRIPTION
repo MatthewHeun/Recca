@@ -1,8 +1,8 @@
 Package: Recca
 Type: Package
 Title: R Energy Conversion Chain Analysis
-Version: 0.1.67
-Date: 2026-01-19
+Version: 0.1.68
+Date: 2026-12-07
 Authors@R: c(person(given = "Matthew", 
                     family = "Heun", 
                     role = c("aut", "cre"),
@@ -20,7 +20,6 @@ License: MIT + file LICENSE
 Language: en-US
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
 Depends: R (>= 4.1.0)
 Config/testthat/edition: 3
@@ -56,3 +55,4 @@ Remotes:
 URL: https://github.com/MatthewHeun/Recca, https://matthewheun.github.io/Recca/
 BugReports: https://github.com/MatthewHeun/Recca/issues
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.2

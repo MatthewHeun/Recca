@@ -32,6 +32,7 @@ Javascript
 Kuperus
 LTC
 LTH
+LastStage
 Leontief
 Leontief's
 Lifecycle
@@ -46,6 +47,7 @@ NEU
 NG
 NGL
 ORCID
+PFU
 PSUT
 README
 RUVY
@@ -60,6 +62,8 @@ TPES
 UKEnergy
 Ui
 Un
+ValidFromVersion
+ValidToVersion
 WRLD
 WithRCTypes
 WorksheetNames
