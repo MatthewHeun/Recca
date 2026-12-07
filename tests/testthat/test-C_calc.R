@@ -49,7 +49,7 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
     matsbyname::setrowtype("Product -> Industry") |>
     matsbyname::setcoltype("Industry -> Product")
   # Make sure we lose the Country column (it is aggregated)
-  expect_true("Country" %notin% names(res_A))
+  expect_true(!("Country" %in% names(res_A)))
   # But preserve other metadata columns, such as Year
   expect_true(res_A$Year[[1]] == 1971)
   expect_true(matsbyname::difference_byname(res_A$C_Y[[1]], expected_C_Y_A) |>
@@ -107,7 +107,7 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
     matsbyname::setrowtype("Product -> Industry") |>
     matsbyname::setcoltype("Industry -> Product")
   # Make sure we lose the Country column
-  expect_true("Country" %notin% names(res_B))
+  expect_true(!("Country" %in% names(res_B)))
   # But preserve other metadata columns, such as Year
   expect_true(res_B$Year[[1]] == 1971)
   expect_true(matsbyname::difference_byname(res_B$C_Y[[1]], expected_C_Y_B) |>
@@ -154,7 +154,7 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
     matsbyname::setcoltype("Industry -> Product")
 
   # Make sure we lose the Country column
-  expect_true("Country" %notin% names(res_AB))
+  expect_true(!("Country" %in% names(res_AB)))
   # But preserve other metadata columns, such as Year
   expect_true(res_AB$Year[[1]] == 1971)
   expect_true(matsbyname::difference_byname(res_AB$C_Y[[1]], expected_C_Y_AB) |>
@@ -169,7 +169,7 @@ test_that("calc_C_Y_C_EIOU() works as expected with simple countries", {
   res_AB2 <- df_AB2 |>
     calc_C_Y_C_EIOU()
   # Make sure we lose the Country column
-  expect_true("Country" %notin% names(res_AB2))
+  expect_true(!("Country" %in% names(res_AB2)))
   # But preserve other metadata columns, such as Year
   expect_true(res_AB2$Year[[1]] == 1971)
   expect_true(matsbyname::difference_byname(res_AB2$C_Y[[1]], expected_C_Y_AB) |>
@@ -218,7 +218,7 @@ test_that("calc_C_Y_C_EIOU() works with a zero Y or U_EIOU matrices", {
     calc_C_Y_C_EIOU()
 
   # Make sure we lose the Country column (it is aggregated)
-  expect_true("Country" %notin% names(res_1))
+  expect_true(!("Country" %in% names(res_1)))
   # But preserve other metadata columns, such as Year
   expect_true(res_1$Year[[1]] == 1971)
   expect_true(res_1$C_EIOU[[1]] |>
