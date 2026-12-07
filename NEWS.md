@@ -11,7 +11,7 @@ Cite all releases of `Recca` with doi
 which always resolves to the latest release.
 
 
-## Recca 0.1.68 (2026-12-07)
+## Recca 0.1.68 (2026-12-07) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958244.svg)](https://doi.org/10.5281/zenodo.24958244)
 
 * New function `calc_C_Y_C_EIOU()` calculates allocation matrices
   for any region. This is particularly helpful
